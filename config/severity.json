@@ -1,0 +1,20 @@
+{
+  "highPatterns": [
+    "death",
+    "suffocat",
+    "strangulat",
+    "entrap",
+    "chok",
+    "\\bfalls?\\b",
+    "tip-?over",
+    "\\bfire\\b",
+    "\\bburn",
+    "poison",
+    "ingest",
+    "magnet",
+    "button batter",
+    "\\blead\\b",
+    "serious injur"
+  ],
+  "nhtsaChildSeat": "high"
+}

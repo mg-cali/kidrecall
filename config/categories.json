@@ -1,0 +1,53 @@
+{
+  "categories": [
+    {
+      "slug": "car-seats",
+      "label": "Car seats",
+      "emoji": "🚗",
+      "tint": "#ffe3d6",
+      "patterns": ["car seat", "child seat", "child restraint", "booster", "infant seat"]
+    },
+    {
+      "slug": "strollers",
+      "label": "Strollers",
+      "emoji": "🛒",
+      "tint": "#dff1ff",
+      "patterns": ["stroller", "travel system"]
+    },
+    {
+      "slug": "cribs-sleep",
+      "label": "Cribs & sleep",
+      "emoji": "🛏️",
+      "tint": "#e6f7e1",
+      "patterns": ["crib", "bassinet", "bedside sleeper", "play yard", "playard", "playpen", "sleeper", "mattress", "bed rail", "bunk bed"]
+    },
+    {
+      "slug": "feeding",
+      "label": "Feeding",
+      "emoji": "🍼",
+      "tint": "#efe4ff",
+      "patterns": ["teether", "teething", "bottle", "pacifier", "sippy", "high chair", "nipple", "hook-on chair"]
+    },
+    {
+      "slug": "toys",
+      "label": "Toys",
+      "emoji": "🧸",
+      "tint": "#fff1c2",
+      "patterns": ["toy", "toys"]
+    },
+    {
+      "slug": "furniture-tip-over",
+      "label": "Furniture tip-over",
+      "emoji": "🗄️",
+      "tint": "#f3e4cf",
+      "patterns": ["dresser", "chest of drawers", "changing table", "tip-over", "clothing storage"]
+    },
+    {
+      "slug": "other",
+      "label": "Other",
+      "emoji": "📦",
+      "tint": "#f1ede6",
+      "patterns": []
+    }
+  ]
+}

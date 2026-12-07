@@ -1,0 +1,56 @@
+{
+  "runs": [
+    {
+      "id": "2026-10-16-1792167220726",
+      "checkedOn": "2026-10-16",
+      "lastCheckedLabel": "Oct 16, 2026, 9:13 AM PDT",
+      "from": "2024-10-16",
+      "to": "2026-10-16",
+      "cpscFetched": 958,
+      "cpscKept": 369,
+      "nhtsaRows": 460,
+      "nhtsaCampaigns": 69,
+      "nhtsaApiEnriched": 69,
+      "nhtsaApiFailed": 0,
+      "nhtsaDateConflicts": [
+        "26C003000"
+      ],
+      "published": 294,
+      "review": 144,
+      "added": 438,
+      "updated": 0,
+      "unchanged": 0,
+      "initialBackfill": true,
+      "status": "warn",
+      "notes": [
+        "26C003000: campaign lookup and bulk file name different calendar days"
+      ]
+    },
+    {
+      "id": "2026-10-16-1792169334908",
+      "checkedOn": "2026-10-16",
+      "lastCheckedLabel": "Oct 16, 2026, 9:48 AM PDT",
+      "from": "2024-10-16",
+      "to": "2026-10-16",
+      "cpscFetched": 958,
+      "cpscKept": 369,
+      "nhtsaRows": 460,
+      "nhtsaCampaigns": 69,
+      "nhtsaApiEnriched": 69,
+      "nhtsaApiFailed": 0,
+      "nhtsaDateConflicts": [
+        "26C003000"
+      ],
+      "published": 294,
+      "review": 144,
+      "added": 438,
+      "updated": 0,
+      "unchanged": 0,
+      "initialBackfill": true,
+      "status": "warn",
+      "notes": [
+        "26C003000: campaign lookup and bulk file name different calendar days"
+      ]
+    }
+  ]
+}

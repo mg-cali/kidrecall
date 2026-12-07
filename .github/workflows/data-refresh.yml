@@ -1,0 +1,152 @@
+name: Daily data refresh
+
+on:
+  schedule:
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Clean install
+        run: npm ci
+
+      - name: Save the current recall list
+        run: cp data/recalls.json "$RUNNER_TEMP/recalls-before.json"
+
+      - name: Download the latest recalls
+        run: npm run ingest
+
+      - name: Write the summary
+        run: |
+          npx tsx scripts/refresh-summary.ts "$RUNNER_TEMP/recalls-before.json" "$RUNNER_TEMP/summary.md" > "$RUNNER_TEMP/summary.json"
+          cat "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Decide whether anything changed
+        id: gate
+        run: |
+          changed=$(node -e "const s=JSON.parse(require('fs').readFileSync(process.env.RUNNER_TEMP+'/summary.json','utf8')); process.stdout.write(s.changed ? 'true' : 'false')")
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          if [ "$changed" = "true" ]; then
+            node -e "const s=JSON.parse(require('fs').readFileSync(process.env.RUNNER_TEMP+'/summary.json','utf8')); console.log(s.headline)"
+          else
+            echo "No recall changes today."
+          fi
+
+      - name: Stop if too many alert emails would go out
+        if: steps.gate.outputs.changed == 'true'
+        run: |
+          node -e "const fs=require('fs'); const s=JSON.parse(fs.readFileSync(process.env.RUNNER_TEMP+'/summary.json','utf8')); if (s.alertEligible>25) { const line='Stopped: this refresh would make '+s.alertEligible+' recalls eligible for alert emails at once. That usually means a new source or an import glitch. A person needs to look before anything is published.'; fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '\n'+line+'\n'); console.error(line); process.exit(1); }"
+
+      - name: Test, lint, and build
+        id: checks
+        if: steps.gate.outputs.changed == 'true'
+        run: |
+          set +e
+          npm test
+          test_code=$?
+          npm run lint
+          lint_code=$?
+          npm run build
+          build_code=$?
+          set -e
+
+          word() { if [ "$1" -eq 0 ]; then echo passed; else echo failed; fi; }
+          {
+            echo ""
+            echo "## Checks run by this job"
+            echo ""
+            echo "- Tests: $(word "$test_code")"
+            echo "- Lint: $(word "$lint_code")"
+            echo "- Build: $(word "$build_code")"
+            echo ""
+            echo "Playwright and gitleaks were not run in this job. Closing and reopening this pull request on GitHub starts the full CI, which runs those too."
+            echo ""
+          } | tee -a "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$test_code" -ne 0 ] || [ "$lint_code" -ne 0 ] || [ "$build_code" -ne 0 ]; then
+            echo "checks_failed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "checks_failed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Commit today's data
+        if: steps.gate.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout -B data/auto-refresh
+          git add data/recalls.json data/ingest-runs.json
+          git commit -m "Daily data refresh $(date -u +%Y-%m-%d)"
+          git push --force origin data/auto-refresh
+
+      - name: Open or update the pull request
+        if: steps.gate.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          headline=$(node -e "const s=JSON.parse(require('fs').readFileSync(process.env.RUNNER_TEMP+'/summary.json','utf8')); process.stdout.write(s.headline)")
+          failed_sources=$(node -e "const s=JSON.parse(require('fs').readFileSync(process.env.RUNNER_TEMP+'/summary.json','utf8')); process.stdout.write(String((s.sourcesFailed||[]).length))")
+          title="Daily data refresh: ${headline}"
+          if [ "${{ steps.checks.outputs.checks_failed }}" = "true" ] || [ "$failed_sources" != "0" ]; then
+            title="NEEDS ATTENTION: ${title}"
+          fi
+          {
+            cat "$RUNNER_TEMP/summary.md"
+            echo ""
+            echo "Opened automatically. Nothing merges by itself; a person reviews and merges. To run the full CI on this PR, close and reopen it."
+          } > "$RUNNER_TEMP/pr-body.md"
+
+          say_permission() {
+            echo "GitHub Actions isn't allowed to create pull requests yet. In the repo, go to Settings > Actions > General > Workflow permissions and tick 'Allow GitHub Actions to create and approve pull requests'."
+          }
+          is_permission() {
+            echo "$1" | grep -Eqi "not permitted to create|Resource not accessible|HTTP 403|403 Forbidden"
+          }
+
+          existing=$(gh pr list --base main --head data/auto-refresh --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            set +e
+            edit_out=$(gh pr edit "$existing" --title "$title" --body-file "$RUNNER_TEMP/pr-body.md" 2>&1)
+            edit_code=$?
+            set -e
+            echo "$edit_out"
+            if [ "$edit_code" -ne 0 ]; then
+              if is_permission "$edit_out"; then
+                say_permission
+              fi
+              exit 1
+            fi
+          else
+            set +e
+            create_out=$(gh pr create --base main --head data/auto-refresh --title "$title" --body-file "$RUNNER_TEMP/pr-body.md" 2>&1)
+            create_code=$?
+            set -e
+            echo "$create_out"
+            if [ "$create_code" -ne 0 ]; then
+              if is_permission "$create_out"; then
+                say_permission
+              fi
+              exit 1
+            fi
+          fi

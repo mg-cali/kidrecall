@@ -1,0 +1,26 @@
+{
+  "include": [
+    { "id": "cpsc-27028", "reason": "Children's coin purse with a phthalate ingestion hazard." },
+    { "id": "cpsc-26632", "reason": "Backyard zipline kit sold for children and adults." },
+    { "id": "cpsc-26629", "reason": "Children's sandals with a choking hazard." },
+    { "id": "cpsc-26578", "reason": "Children's light-up sneakers with a battery ingestion hazard." },
+    { "id": "cpsc-26457", "reason": "Build-A-Bear plush weighted bear graded for ages 3 and up." },
+    { "id": "cpsc-26293", "reason": "Children's handwriting kits that exceed the lead limit." },
+    { "id": "cpsc-26292", "reason": "Children's fabric story books with a choking hazard." },
+    { "id": "cpsc-26286", "reason": "Tubby Tots children's bath foam set." },
+    { "id": "cpsc-26129", "reason": "Children's sport tumblers with a choking hazard." },
+    { "id": "cpsc-26016", "reason": "Children's LED tutu skirts with a battery ingestion hazard." },
+    { "id": "cpsc-25303", "reason": "Playground teeter tunnels made for children to climb on." },
+    { "id": "cpsc-25294", "reason": "Children's character plush bags with a choking hazard." },
+    { "id": "cpsc-25245", "reason": "Children's hair clips that violate the lead paint ban." },
+    { "id": "cpsc-25197", "reason": "Cra-Z-Art children's jewelry craft kit." },
+    { "id": "cpsc-25065", "reason": "Yoto Mini speakers made for children." },
+    { "id": "cpsc-25043", "reason": "woom children's bicycles with a fall hazard." }
+  ],
+  "exclude": [
+    {
+      "id": "cpsc-25236",
+      "reason": "The stored product is Sondiko butane torches; the Huffy ride-on is a second notice pasted into the title."
+    }
+  ]
+}
