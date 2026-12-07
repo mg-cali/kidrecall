@@ -32,7 +32,7 @@ jobs:
       - name: Lint
         run: npm run lint
       - name: Gitleaks
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Gitleaks detects a fake key
